@@ -1,6 +1,6 @@
 #include "sevro.h"
 
-uint16 servo_motor_duty = SERVO_MOTOR_MID;
+uint16 servo_motor_duty = 3240;//3240
 
 void sevro_init()
 {
@@ -23,7 +23,7 @@ void test_servos_limit()
 	if(key_num==8){servo_motor_duty=servo_motor_duty-50;}
 	if(key_num==5){servo_motor_duty=servo_motor_duty+20;}
 	if(key_num==6){servo_motor_duty=servo_motor_duty-20;}
-	ips114_show_uint( 0, 16*5, servo_motor_duty , 8);
+//	ips114_show_uint( 0, 16*5, servo_motor_duty , 8);
 }
 float servo_motor_dir = 1;                                                      // 舵机动作状态
 void test_servos_motor()

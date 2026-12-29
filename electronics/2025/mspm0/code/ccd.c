@@ -1,8 +1,8 @@
 #include "ccd.h"
 
 float ccd_cbh_thr = 0;
-float cbh_thr = 0.35;
-float ave_thr = 0.16;
+float cbh_thr = 0.3;
+float ave_thr = 0.18;
 
 void cbh_ccd1_thr(uint8 channel)
 {
@@ -109,8 +109,8 @@ void Image_process(uint8 channel)
             break;
         }
     }    
-//	left_start = ccd_center_last -10;
-//	right_start = ccd_center_last + 10;
+	left_start = ccd_mid + 40;
+	right_start = ccd_mid - 40;
 	ac_road = ccd_right_index - ccd_left_index;
 	ccd_center = (int)((ccd_left_index + ccd_right_index) / 2);
 	Cross_Detect(1);
@@ -128,7 +128,7 @@ uint8 record = 0;//记录直角次数
 void Cross_Detect(uint8 mode)
 {
 	Last_Cross_flag = Cross_flag;
-	if(ac_road > 50 && ccd_left_index <= 20 && mode == 1)//左拐角
+	if(ac_road > 65 && ccd_left_index <= 20 && mode == 1)//左拐角
 	{
 		Cross_decte ++;
 		if(Cross_decte >= 2)
@@ -137,7 +137,7 @@ void Cross_Detect(uint8 mode)
 			Cross_state = 1;
 		}
 	}
-	else if(ac_road > 50 && ccd_right_index >= 105 && mode == 2)//右拐角
+	else if(ac_road > 65 && ccd_right_index >= 105 && mode == 2)//右拐角
 	{
 		Cross_decte ++;
 		if(Cross_decte >=2)
@@ -146,24 +146,24 @@ void Cross_Detect(uint8 mode)
 			Cross_state = 2;
 		}
 	}
-	else if((-15 <= (ccd_center - ccd_mid) && (ccd_center - ccd_mid) <= 15) && Cross_flag == 1)
+	else if((-15 <= (ccd_center - ccd_mid) && (ccd_center - ccd_mid) <= 15) && ac_road < 30 && Cross_flag == 1)
 	{
 		save_count++;
-		if(save_count >= 66)
+		if(save_count >= 50)
 		{
 			Cross_state = 0;
 			Cross_flag = 0;
 			Cross_decte = 0;
 			save_count = 0;
-			if(Last_Cross_flag == 1 && Cross_flag == 0)
-			{
-				record++;
-			}
 		}
 	}
 	else
 	{
 		save_count = 0;
+	}
+	if(Last_Cross_flag == 0 && Cross_flag == 1)
+	{
+		record++;
 	}
 }
 

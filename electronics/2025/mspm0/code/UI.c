@@ -222,70 +222,64 @@ void start_menu(void)
 
 void work1_menu(void)
 {
-		ips114_show_string(2*FONT_W,0,"@");ips114_show_uint(4*FONT_W,0,storey,3);
-    ips114_show_string(2*FONT_W,1*FONT_H,"WORK_1");
-		
-		ips114_show_string(2*FONT_W,3*FONT_H, "1.1");
-		ips114_show_string(2*FONT_W,4*FONT_H, "2.22");
-	  ips114_show_string(2*FONT_W,5*FONT_H, "3.333");
-		ips114_show_string(2*FONT_W,6*FONT_H, "4.4444");
-		ips114_show_string(2*FONT_W,7*FONT_H, "5.55555");
-	
-		menu_select(0,4,2);
-	
-	  if(select_num==1) {start_flag = 1;work_num = 1;menu_flag = 1;circle_num = 1;uart_write_string(UART_0, "work1\r\n");}
-		if(select_num==2) {start_flag = 1;work_num = 1;menu_flag = 1;circle_num = 2;uart_write_string(UART_0, "work1\r\n");}
-	  if(select_num==3) {start_flag = 1;work_num = 1;menu_flag = 1;circle_num = 3;uart_write_string(UART_0, "work1\r\n");}
-		if(select_num==4) {start_flag = 1;work_num = 1;menu_flag = 1;circle_num = 4;uart_write_string(UART_0, "work1\r\n");}
-		if(select_num==5) {start_flag = 1;work_num = 1;menu_flag = 1;circle_num = 5;uart_write_string(UART_0, "work1\r\n");}
+	ips114_show_string(2*FONT_W,0,"@");ips114_show_uint(4*FONT_W,0,storey,3);
+	ips114_show_string(2*FONT_W,1*FONT_H,"WORK_1");
+
+	ips114_show_string(2*FONT_W,3*FONT_H, "1.1");
+	ips114_show_string(2*FONT_W,4*FONT_H, "2.22");
+	ips114_show_string(2*FONT_W,5*FONT_H, "3.333");
+	ips114_show_string(2*FONT_W,6*FONT_H, "4.4444");
+	ips114_show_string(2*FONT_W,7*FONT_H, "5.55555");
+
+	menu_select(0,4,2);
+
+	if(select_num==1) {start_flag = 1;work_num = 1;menu_flag = 1;circle_num = 1;uart_write_string(UART_0, "work1\r\n");}
+	if(select_num==2) {start_flag = 1;work_num = 1;menu_flag = 1;circle_num = 2;uart_write_string(UART_0, "work1\r\n");}
+	if(select_num==3) {start_flag = 1;work_num = 1;menu_flag = 1;circle_num = 3;uart_write_string(UART_0, "work1\r\n");}
+	if(select_num==4) {start_flag = 1;work_num = 1;menu_flag = 1;circle_num = 4;uart_write_string(UART_0, "work1\r\n");}
+	if(select_num==5) {start_flag = 1;work_num = 1;menu_flag = 1;circle_num = 5;uart_write_string(UART_0, "work1\r\n");}
 }
 
 void work2_menu(void)
 {
-		ips114_show_string(2*FONT_W,0,"@");ips114_show_uint(4*FONT_W,0,storey,3);
-    ips114_show_string(2*FONT_W,1*FONT_H,"WORK_2");
-	
-		ips114_show_string(2*FONT_W,3*FONT_H, "1.start_K230");
-	
-		menu_select(0,0,2);
-	
-		if(select_num==1) {work_num = 2;menu_flag = 1;circle_num = 0; uart_write_string(UART_0, "work2\r\n");}//串口发送函数放这里
-		
-		
+	ips114_show_string(2*FONT_W,0,"@");ips114_show_uint(4*FONT_W,0,storey,3);
+	ips114_show_string(2*FONT_W,1*FONT_H,"WORK_2");
+
+	ips114_show_string(2*FONT_W,3*FONT_H, "1.start_K230");
+
+	menu_select(0,0,2);
+
+	if(select_num==1) {work_num = 2;menu_flag = 1;circle_num = 0; uart_write_string(UART_0, "work2\r\n");}//串口发送函数放这里
 }
 
 void work3_menu(void)
 {
-		ips114_show_string(2*FONT_W,0,"@");ips114_show_uint(4*FONT_W,0,storey,3);
-    ips114_show_string(2*FONT_W,1*FONT_H,"WORK_3");
-	
-		ips114_show_string(2*FONT_W,3*FONT_H, "1.start_K230");
-	
-		menu_select(0,0,2);
-	
-		if(select_num==1) {work_num = 3;menu_flag = 1;circle_num = 0;uart_write_string(UART_0, "work3\r\n");}//串口发送函数放这里
+	ips114_show_string(2*FONT_W,0,"@");ips114_show_uint(4*FONT_W,0,storey,3);
+	ips114_show_string(2*FONT_W,1*FONT_H,"WORK_3");
 
-	
+	ips114_show_string(2*FONT_W,3*FONT_H, "1.start_K230");
+
+	menu_select(0,0,2);
+
+	if(select_num==1) {work_num = 3;menu_flag = 1;circle_num = 0;uart_write_string(UART_0, "work3\r\n");}//串口发送函数放这里
 }
 
 void work4_menu(void)
 {
-		ips114_show_string(2*FONT_W,0,"@");ips114_show_uint(4*FONT_W,0,storey,3);
-    ips114_show_string(2*FONT_W,1*FONT_H,"WORK_4");
-	
-		ips114_show_string(2*FONT_W,3*FONT_H, "1.E_start_K230");
-		ips114_show_string(2*FONT_W,4*FONT_H, "2.E_1_N1");
-		ips114_show_string(2*FONT_W,5*FONT_H, "3.E_1_N2");
-		ips114_show_string(2*FONT_W,6*FONT_H, "4.E_2");
-	
-		menu_select(0,3,2);
-	
-		if(select_num==1) {work_num = 4;circle_num = 0;}//串口发送函数放这里
-		if(select_num==2) {start_flag = 1;work_num = 4;menu_flag = 1;circle_num = 1;uart_write_string(UART_0, "work4\r\n");}//串口发送函数放这里
-		if(select_num==3) {start_flag = 1;work_num = 4;menu_flag = 1;circle_num = 2;uart_write_string(UART_0, "work4\r\n");}//串口发送函数放这里
-		if(select_num==4) {start_flag = 1;work_num = 4;menu_flag = 1;circle_num = 1;uart_write_string(UART_0, "work4\r\n");}//串口发送函数放这里
-		
-	
+	ips114_show_string(2*FONT_W,0,"@");ips114_show_uint(4*FONT_W,0,storey,3);
+	ips114_show_string(2*FONT_W,1*FONT_H,"WORK_4");
+
+	ips114_show_string(2*FONT_W,3*FONT_H, "1.E_start_K230");
+	ips114_show_string(2*FONT_W,4*FONT_H, "2.E_1_N1");
+	ips114_show_string(2*FONT_W,5*FONT_H, "3.E_1_N2");
+	ips114_show_string(2*FONT_W,6*FONT_H, "4.E_2");
+
+	menu_select(0,3,2);
+
+	if(select_num==1) {work_num = 4;circle_num = 0;}//串口发送函数放这里
+	if(select_num==2) {start_flag = 1;work_num = 4;menu_flag = 1;circle_num = 1;uart_write_string(UART_0, "work4\r\n");}//串口发送函数放这里
+	if(select_num==3) {start_flag = 1;work_num = 4;menu_flag = 1;circle_num = 2;uart_write_string(UART_0, "work4\r\n");}//串口发送函数放这里
+	if(select_num==4) {start_flag = 1;work_num = 4;menu_flag = 1;circle_num = 1;uart_write_string(UART_0, "work4\r\n");}//串口发送函数放这里
 }
 
 void Adjust_parameters(void)
@@ -335,6 +329,7 @@ void Image_parameters(void)
 	ips114_show_string(14*FONT_W,1*FONT_H,"8.cro:");ips114_show_uint(20*FONT_W ,1*FONT_H,Cross_flag,3);
 	ips114_show_string(14*FONT_W,2*FONT_H,"9.sta:");ips114_show_uint(20*FONT_W ,2*FONT_H,Cross_state,3);
 	ips114_show_string(14*FONT_W,3*FONT_H,"10.cot:");ips114_show_uint(21*FONT_W ,3*FONT_H,save_count,3);
+	ips114_show_string(14*FONT_W,4*FONT_H,"11.zhi:");ips114_show_uint(21*FONT_W ,4*FONT_H,record,3);
 	
 	menu_select(0,4,2);
 }

@@ -5,13 +5,13 @@
 pid_param Turn_PID_param = {0};
 
 // ================================================= PID参数初始化 ================================================= //
-float aim_speed1 = 2000.0;//2000
+float aim_speed1 = 2200.0;//2000
 float aim_speed2 = 2400.0;//2400
 
 void PID_Param_Init(void)   // PID参数初始化
 {
 //    /*--------------------动态零点PID(图像转向)-----------------------*/
-    Turn_PID_param.kp=-30  ;  // 0
+    Turn_PID_param.kp=-28;  // 0
     Turn_PID_param.ki=0;
     Turn_PID_param.kd=0;      //   0
     Turn_PID_param.Loc_sum=0;

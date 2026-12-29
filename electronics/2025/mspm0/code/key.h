@@ -6,7 +6,7 @@
 #define KEY_DOWN            (A31)
 #define KEY_L               (B0)
 #define KEY_R               (B1)
-#define KEY_M               (B15)
+#define KEY_M               (B5)
 
 void key_Init();
 void get_key();
