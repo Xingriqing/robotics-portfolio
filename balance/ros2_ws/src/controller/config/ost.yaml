@@ -1,0 +1,26 @@
+image_width: 1280
+image_height: 720
+camera_name: default_cam
+camera_matrix:
+  rows: 3
+  cols: 3
+  data: [452.31864,   0.     , 584.50379,
+           0.     , 454.42744, 369.5474 ,
+           0.     ,   0.     ,   1.     ]
+distortion_model: plumb_bob
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data: [0.045207, -0.048127, 0.003377, 0.002594, 0.000000]
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data: [1., 0., 0.,
+         0., 1., 0.,
+         0., 0., 1.]
+projection_matrix:
+  rows: 3
+  cols: 4
+  data: [452.31864,   0.     , 584.50379,   0.     ,
+           0.     , 458.65463, 372.63899,   0.     ,
+           0.     ,   0.     ,   1.     ,   0.     ]

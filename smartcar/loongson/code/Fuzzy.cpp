@@ -1,0 +1,407 @@
+/*********************************************
+ *函数：模糊pid函数
+ *函数名：mohu_pid()
+ *备注：要测量 误差值 误差的差值
+ *日期：2022/05/30
+ *修改日期：
+ *********************************************/
+float Fuzzy_P(float E, float EC)
+{
+    /*输入量P语言值特征点*/
+    float EFF[7] = {-54, -36, -18, 0, 18, 36, 54};    //Error范围
+
+    /*输入量D语言值特征点*/
+    float DFF[7] = {-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6};  // 误差变化率范围
+
+    /*输出量U语言值特征点(根据赛道类型选择不同的输出值)*/
+    float UFF[7] = {1.15, 1.3, 1.45, 1.6, 2.0, 2.4, 2.8}; // 1.15 2  2.2 2.4 2.6 2.8 3 4}
+    // float UFF[7] = {2.0, 2.1, 2.2, 2.4, 2.8, 2.8, 3};
+    int rule[7][7] = {
+        {6, 5, 4, 3, 2, 1, 0},                           //规则表，不建议修改
+        {5, 4, 3, 2, 1, 0, 1},
+        {4, 3, 2, 1, 0, 1, 2},
+        {3, 2, 1, 0, 1, 2, 3},
+        {2, 1, 0, 1, 2, 3, 4},
+        {1, 0, 1, 2, 3, 4, 5},
+        {0, 1, 2, 3, 4, 5, 6},
+    };
+
+    float U = 0;                                 /*偏差,偏差微分以及输出值的精确量*/
+    float PF[2] = {0}, DF[2] = {0}, UF[4] = {0}; //偏差,偏差微分以及输出值的隶属度
+
+    int Pn = 0, Dn = 0, Un[4] = {0};
+    float t1 = 0, t2 = 0, t3 = 0, t4 = 0, temp1 = 0, temp2 = 0;
+    /*隶属度的确定*/
+    /*根据PD的指定语言值获得有效隶属度*/
+    if (E > EFF[0] && E < EFF[6])
+    {
+        if (E <= EFF[1])
+        {
+            Pn = -2;
+            PF[0] = (EFF[1] - E) / (EFF[1] - EFF[0]);
+        }
+        else if (E <= EFF[2])
+        {
+            Pn = -1;
+            PF[0] = (EFF[2] - E) / (EFF[2] - EFF[1]);
+        }
+        else if (E <= EFF[3])
+        {
+            Pn = 0;
+            PF[0] = (EFF[3] - E) / (EFF[3] - EFF[2]);
+        }
+        else if (E <= EFF[4])
+        {
+            Pn = 1;
+            PF[0] = (EFF[4] - E) / (EFF[4] - EFF[3]);
+        }
+        else if (E <= EFF[5])
+        {
+            Pn = 2;
+            PF[0] = (EFF[5] - E) / (EFF[5] - EFF[4]);
+        }
+        else if (E <= EFF[6])
+        {
+            Pn = 3;
+            PF[0] = (EFF[6] - E) / (EFF[6] - EFF[5]);
+        }
+    }
+
+    else if (E <= EFF[0])
+    {
+        Pn = -2;
+        PF[0] = 1;
+    }
+    else if (E >= EFF[6])
+    {
+        Pn = 3;
+        PF[0] = 0;
+    }
+
+    PF[1] = 1 - PF[0];
+
+    //判断D的隶属度
+    if (EC > DFF[0] && EC < DFF[6])
+    {
+        if (EC <= DFF[1])
+        {
+            Dn = -2;
+            DF[0] = (DFF[1] - EC) / (DFF[1] - DFF[0]);
+        }
+        else if (EC <= DFF[2])
+        {
+            Dn = -1;
+            DF[0] = (DFF[2] - EC) / (DFF[2] - DFF[1]);
+        }
+        else if (EC <= DFF[3])
+        {
+            Dn = 0;
+            DF[0] = (DFF[3] - EC) / (DFF[3] - DFF[2]);
+        }
+        else if (EC <= DFF[4])
+        {
+            Dn = 1;
+            DF[0] = (DFF[4] - EC) / (DFF[4] - DFF[3]);
+        }
+        else if (EC <= DFF[5])
+        {
+            Dn = 2;
+            DF[0] = (DFF[5] - EC) / (DFF[5] - DFF[4]);
+        }
+        else if (EC <= DFF[6])
+        {
+            Dn = 3;
+            DF[0] = (DFF[6] - EC) / (DFF[6] - DFF[5]);
+        }
+    }
+    //不在给定的区间内
+    else if (EC <= DFF[0])
+    {
+        Dn = -2;
+        DF[0] = 1;
+    }
+    else if (EC >= DFF[6])
+    {
+        Dn = 3;
+        DF[0] = 0;
+    }
+
+    DF[1] = 1 - DF[0];
+
+    /*使用误差范围优化后的规则表rule[7][7]*/
+    /*输出值使用13个隶属函数,中心值由UFF[7]指定*/
+    /*一般都是四个规则有效*/
+    Un[0] = rule[Pn + 2][Dn + 2];
+    Un[1] = rule[Pn + 3][Dn + 2];
+    Un[2] = rule[Pn + 2][Dn + 3];
+    Un[3] = rule[Pn + 3][Dn + 3];
+
+    if (PF[0] <= DF[0]) //求小
+        UF[0] = PF[0];
+    else
+        UF[0] = DF[0];
+    if (PF[1] <= DF[0])
+        UF[1] = PF[1];
+    else
+        UF[1] = DF[0];
+    if (PF[0] <= DF[1])
+        UF[2] = PF[0];
+    else
+        UF[2] = DF[1];
+    if (PF[1] <= DF[1])
+        UF[3] = PF[1];
+    else
+        UF[3] = DF[1];
+    /*同隶属函数输出语言值求大*/
+    if (Un[0] == Un[1])
+    {
+        if (UF[0] > UF[1])
+            UF[1] = 0;
+        else
+            UF[0] = 0;
+    }
+    if (Un[0] == Un[2])
+    {
+        if (UF[0] > UF[2])
+            UF[2] = 0;
+        else
+            UF[0] = 0;
+    }
+    if (Un[0] == Un[3])
+    {
+        if (UF[0] > UF[3])
+            UF[3] = 0;
+        else
+            UF[0] = 0;
+    }
+    if (Un[1] == Un[2])
+    {
+        if (UF[1] > UF[2])
+            UF[2] = 0;
+        else
+            UF[1] = 0;
+    }
+    if (Un[1] == Un[3])
+    {
+        if (UF[1] > UF[3])
+            UF[3] = 0;
+        else
+            UF[1] = 0;
+    }
+    if (Un[2] == Un[3])
+    {
+        if (UF[2] > UF[3])
+            UF[3] = 0;
+        else
+            UF[2] = 0;
+    }
+    t1 = UF[0] * UFF[Un[0]];
+    t2 = UF[1] * UFF[Un[1]];
+    t3 = UF[2] * UFF[Un[2]];
+    t4 = UF[3] * UFF[Un[3]];
+    temp1 = t1 + t2 + t3 + t4;
+    temp2 = UF[0] + UF[1] + UF[2] + UF[3]; //模糊量输出
+    U = temp1 / temp2;
+    return U;
+}
+
+
+
+float Fuzzy_D(float E, float EC)
+{
+    /*输入量P语言值特征点*/
+    float EFF[7] = {-56, -20, -10, 0, 10, 25, 56};
+    /*输入量D语言值特征点*/
+    float DFF[7] = {-2.5, -1.5, -0.5, 0, 0.5, 1.5, 2};
+    /*输出量U语言值特征点(根据赛道类型选择不同的输出值)*/
+    float UFF[7] = {2.3, 4.2, 8.2, 7, 6, 5, 4};
+    // float UFF[7] = {0.6, 0.9, 1.2, 8, 7, 6, 5};
+
+    int rule[7][7] = {
+        {0, 1, 2, 3, 4, 5, 6},
+        {1, 2, 3, 4, 5, 6, 5},
+        {2, 3, 4, 5, 6, 5, 4},
+        {3, 4, 5, 6, 5, 4, 3},
+        {4, 5, 6, 5, 4, 3, 2},
+        {5, 6, 5, 4, 3, 2, 1},
+        {6, 5, 4, 3, 2, 1, 0},
+    };
+
+    float U = 0; /*偏差,偏差微分以及输出值的精确量*/
+    float PF[2] = {0}, DF[2] = {0}, UF[4] = {0};
+    /*偏差,偏差微分以及输出值的隶属度*/
+    int Pn = 0, Dn = 0, Un[4] = {0};
+    float t1 = 0, t2 = 0, t3 = 0, t4 = 0, temp1 = 0, temp2 = 0;
+    /*隶属度的确定*/
+    /*根据PD的指定语言值获得有效隶属度*/
+    if (E > EFF[0] && E < EFF[6])
+    {
+        if (E <= EFF[1])
+        {
+            Pn = -2;
+            PF[0] = (EFF[1] - E) / (EFF[1] - EFF[0]);
+        }
+        else if (E <= EFF[2])
+        {
+            Pn = -1;
+            PF[0] = (EFF[2] - E) / (EFF[2] - EFF[1]);
+        }
+        else if (E <= EFF[3])
+        {
+            Pn = 0;
+            PF[0] = (EFF[3] - E) / (EFF[3] - EFF[2]);
+        }
+        else if (E <= EFF[4])
+        {
+            Pn = 1;
+            PF[0] = (EFF[4] - E) / (EFF[4] - EFF[3]);
+        }
+        else if (E <= EFF[5])
+        {
+            Pn = 2;
+            PF[0] = (EFF[5] - E) / (EFF[5] - EFF[4]);
+        }
+        else if (E <= EFF[6])
+        {
+            Pn = 3;
+            PF[0] = (EFF[6] - E) / (EFF[6] - EFF[5]);
+        }
+    }
+
+    else if (E <= EFF[0])
+    {
+        Pn = -2;
+        PF[0] = 1;
+    }
+    else if (E >= EFF[6])
+    {
+        Pn = 3;
+        PF[0] = 0;
+    }
+
+    PF[1] = 1 - PF[0];
+
+    //判断D的隶属度
+    if (EC > DFF[0] && EC < DFF[6])
+    {
+        if (EC <= DFF[1])
+        {
+            Dn = -2;
+            DF[0] = (DFF[1] - EC) / (DFF[1] - DFF[0]);
+        }
+        else if (EC <= DFF[2])
+        {
+            Dn = -1;
+            DF[0] = (DFF[2] - EC) / (DFF[2] - DFF[1]);
+        }
+        else if (EC <= DFF[3])
+        {
+            Dn = 0;
+            DF[0] = (DFF[3] - EC) / (DFF[3] - DFF[2]);
+        }
+        else if (EC <= DFF[4])
+        {
+            Dn = 1;
+            DF[0] = (DFF[4] - EC) / (DFF[4] - DFF[3]);
+        }
+        else if (EC <= DFF[5])
+        {
+            Dn = 2;
+            DF[0] = (DFF[5] - EC) / (DFF[5] - DFF[4]);
+        }
+        else if (EC <= DFF[6])
+        {
+            Dn = 3;
+            DF[0] = (DFF[6] - EC) / (DFF[6] - DFF[5]);
+        }
+    }
+    //不在给定的区间内
+    else if (EC <= DFF[0])
+    {
+        Dn = -2;
+        DF[0] = 1;
+    }
+    else if (EC >= DFF[6])
+    {
+        Dn = 3;
+        DF[0] = 0;
+    }
+
+    DF[1] = 1 - DF[0];
+
+    /*使用误差范围优化后的规则表rule[7][7]*/
+    /*输出值使用13个隶属函数,中心值由UFF[7]指定*/
+    /*一般都是四个规则有效*/
+    Un[0] = rule[Pn + 2][Dn + 2];
+    Un[1] = rule[Pn + 3][Dn + 2];
+    Un[2] = rule[Pn + 2][Dn + 3];
+    Un[3] = rule[Pn + 3][Dn + 3];
+
+    if (PF[0] <= DF[0]) //求小
+        UF[0] = PF[0];
+    else
+        UF[0] = DF[0];
+    if (PF[1] <= DF[0])
+        UF[1] = PF[1];
+    else
+        UF[1] = DF[0];
+    if (PF[0] <= DF[1])
+        UF[2] = PF[0];
+    else
+        UF[2] = DF[1];
+    if (PF[1] <= DF[1])
+        UF[3] = PF[1];
+    else
+        UF[3] = DF[1];
+    /*同隶属函数输出语言值求大*/
+    if (Un[0] == Un[1])
+    {
+        if (UF[0] > UF[1])
+            UF[1] = 0;
+        else
+            UF[0] = 0;
+    }
+    if (Un[0] == Un[2])
+    {
+        if (UF[0] > UF[2])
+            UF[2] = 0;
+        else
+            UF[0] = 0;
+    }
+    if (Un[0] == Un[3])
+    {
+        if (UF[0] > UF[3])
+            UF[3] = 0;
+        else
+            UF[0] = 0;
+    }
+    if (Un[1] == Un[2])
+    {
+        if (UF[1] > UF[2])
+            UF[2] = 0;
+        else
+            UF[1] = 0;
+    }
+    if (Un[1] == Un[3])
+    {
+        if (UF[1] > UF[3])
+            UF[3] = 0;
+        else
+            UF[1] = 0;
+    }
+    if (Un[2] == Un[3])
+    {
+        if (UF[2] > UF[3])
+            UF[3] = 0;
+        else
+            UF[2] = 0;
+    }
+    t1 = UF[0] * UFF[Un[0]];
+    t2 = UF[1] * UFF[Un[1]];
+    t3 = UF[2] * UFF[Un[2]];
+    t4 = UF[3] * UFF[Un[3]];
+    temp1 = t1 + t2 + t3 + t4;
+    temp2 = UF[0] + UF[1] + UF[2] + UF[3]; //模糊量输出
+    U = temp1 / temp2;
+    return U;
+}
