@@ -1,23 +1,29 @@
-# 刘旭 · 机器人软件与嵌入式开发
+# 刘旭的智能车和机器人项目
 
-我做过双轮平衡车、视觉循迹和车载控球系统。这里按实车任务整理团队工程，重点记录传感器数据怎样变成电机指令，以及信号丢失时底盘怎样响应。
+大学这几年，我花在双轮车上的时间最多。最早用 TC264 调直立，后来和学长一起用 RT1021 跑极速光电。再后来做 ROS 2 机器人，车还是两个轮子，循迹用的 CCD 换成了识别 AprilTag 的相机。
 
-| 项目与团队成绩 | 我的工作 | 从这里看代码 |
-| --- | --- | --- |
-| [ROS 2 双轮机器人](balance/) · 全国二等奖 | STM32 下位机开发，参与标签标定、测距与搜索联调 | [丢标后的速度控制](balance/ros2_ws/src/car_driver/car_driver/tag_task_manager.py#L785) · [指令超时保护](balance/firmware/command.c) |
-| [极速光电 NXP 组](nxp/) · 全国一等奖，第三名 | 与学长共同开发，参与直立、循迹、色块联调和整车调参 | [双定时器控制](nxp/filter/user_main.py#L33) · [赛道识别](nxp/filter/Image.py) |
-| [车载平衡滚球系统](electronics/2026/) · 浙江省三等奖 | STM32 硬件接线、传感器接口、循迹停车，参与控球联调 | [循迹与制动](electronics/2026/stm32/HAREWER/line_follow.c#L875) · [串口收帧](electronics/2026/stm32/HAREWER/ball_control.c) |
-| [室外 ROS 无人车](outdoor/) · 全国一等奖 | 激光雷达锥桶筛选、中线拟合、转向调试 | [方案与实车取舍](outdoor/) · 团队上位机未公开 |
+### [极速光电双轮车](nxp/)　全国一等奖（全国第三名）
 
-### 其他工程
+我和学长一起写了 RT1021 上的 MicroPython 程序，调直立、转向和特殊路段的动作。我们把角速度环放在 5 ms 的定时器里，速度环每 100 ms 更新一次。整车调好后，稳定行驶速度达到 2.75 m/s。
 
-- [三届电子设计竞赛](electronics/) · 2024 三子棋机械臂、2025 视觉云台与小车、2026 循迹控球。
-- [智能车平台](smartcar/) · 电磁三轮、STC32、龙芯 2K0300，以及 TC264 原型调试记录。
+[控制主循环](nxp/filter/user_main.py#L33)　[赛道元素识别](nxp/filter/Image.py)
 
-### 无需实车的验证
+### [ROS 2 双轮自平衡机器人](balance/)　全国二等奖
 
-在仓库根目录运行 `python -m unittest discover -s tests -v`，使用 Python 3.9 及以上版本即可。[测试](tests/test_examples.py)从工程中读取原函数，用模拟串口和编码器检查字节顺序、校验、滤波和博弈搜索。C 语言的[速度斜坡与超时用例](tests/command_test.c)可用 `cc -std=c99 tests/command_test.c -o /tmp/command_test && /tmp/command_test` 在 Linux 上运行，返回 0 表示通过。
+我负责 STM32 下位机，也参与了相机标定和找标签的实车调试。这里有两个容易混淆的情况。相机暂时看不到标签，ROS 2 节点会根据上一次看到的位置决定怎么走。串口一直收不到有效指令，STM32 就把速度和转向目标清零，继续维持直立。
 
-### 代码范围
+[标签跟踪](balance/ros2_ws/src/car_driver/car_driver/tag_task_manager.py#L625)　[底盘指令处理](balance/firmware/command.c)
 
-竞赛成绩属于团队。项目页区分了个人负责、共同开发、参考学习和为展示单独整理的代码。单片机目录以应用层源码为主，原工程依赖的厂商 SDK、烧录文件和板级配置未全部收录。原作者声明和子目录许可证保留，各自适用于相应代码。实测数字来自比赛期间记录，本次整理只做离线检查与部分工程编译。
+### [室外 ROS 无人车](outdoor/)　全国一等奖
+
+我负责处理激光雷达数据，从两侧锥桶算出赛道中线。调直角弯时，同一段路跑几次，车开始转弯的位置总有偏差。后来我改用位置判断什么时候入弯，再根据航向变化判断什么时候切回循迹。
+
+### [车载平衡滚球系统](electronics/2026/)　浙江省三等奖
+
+我负责底盘接线、传感器采集和循迹停车，也参与了 Orange Pi 和 STM32 的串口联调。赛题要求停车偏差不超过 2 cm，我们测了三次，最大偏差是 1.3 cm。
+
+[六路红外采集](electronics/2026/stm32/HAREWER/track_sensor.c)　[停车制动](electronics/2026/stm32/HAREWER/line_follow.c#L772)
+
+---
+
+其他项目有 [三子棋机械臂](electronics/2024/)、[视觉云台与循迹小车](electronics/2025/) 和 [电磁车、龙芯等平台的调试记录](smartcar/)。
